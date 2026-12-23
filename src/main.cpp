@@ -137,10 +137,10 @@ public:
 };
 
 class $modify(PlayLayer) {
-    bool init(GJGameLevel* level, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         volume::restore();
         volume::load(level);
-        if (!PlayLayer::init(level, dontCreateObjects)) {
+        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
             volume::restore();
             return false;
         }
