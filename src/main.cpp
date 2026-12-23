@@ -157,55 +157,20 @@ class $modify(VolumePauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto menu = this->getChildByID("right-button-menu");
-        if (!menu) return;
+        CCNode* sprite = CCSprite::create("volume-button.png"_spr);
+        if (!sprite) sprite = ButtonSprite::create("Vol");
 
         auto button = CCMenuItemSpriteExtra::create(
-            CCSprite::create("volume-button.png"_spr),
-            this, menu_selector(VolumePauseLayer::onLevelVolume)
+            sprite, this, menu_selector(VolumePauseLayer::onLevelVolume)
         );
         button->setID("level-volume-button"_spr);
+
+        auto size = CCDirector::get()->getWinSize();
+        auto menu = CCMenu::create();
+        menu->setPosition({ size.width - 75.f, size.height - 30.f });
         menu->addChild(button);
-        menu->updateLayout();
-    }
+        this->addChild(menu, 10);
 
-    void onLevelVolume(CCObject*) {
-        VolumePopup::create()->show();
-    }
-
-    // los deslizadores normales de la pausa tambien actualizan el nivel
-    void musicSliderChanged(CCObject* sender) {
-        PauseLayer::musicSliderChanged(sender);
-        if (volume::active) volume::save();
-    }
-
-    void sfxSliderChanged(CCObject* sender) {
-        PauseLayer::sfxSliderChanged(sender);
-        if (volume::active) volume::save();
-    }
-
-    void goEdit() {
-        volume::restore();
-        PauseLayer::goEdit();
-    }
-};
-
-// evita que el volumen de un nivel se guarde como volumen general
-class $modify(GameManager) {
-    void encodeDataTo(DS_Dictionary* dict) {
-        if (!volume::active) return GameManager::encodeDataTo(dict);
-
-        float music = volume::engine()->m_musicVolume;
-        float sfx = volume::engine()->m_sfxVolume;
-
-        volume::set(volume::globalMusic, volume::globalSfx);
-        m_bgVolume = volume::globalMusic;
-        m_sfxVolume = volume::globalSfx;
-
-        GameManager::encodeDataTo(dict);
-
-        volume::set(music, sfx);
-        m_bgVolume = music;
-        m_sfxVolume = sfx;
+        log::info("Boton de volumen creado");
     }
 };
