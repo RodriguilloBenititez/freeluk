@@ -173,4 +173,24 @@ class $modify(VolumePauseLayer, PauseLayer) {
 
         log::info("Boton de volumen creado");
     }
+
+    void onLevelVolume(CCObject*) {
+        VolumePopup::create()->show();
+    }
+
+    // los deslizadores normales de la pausa tambien actualizan el nivel
+    void musicSliderChanged(CCObject* sender) {
+        PauseLayer::musicSliderChanged(sender);
+        if (volume::active) volume::save();
+    }
+
+    void sfxSliderChanged(CCObject* sender) {
+        PauseLayer::sfxSliderChanged(sender);
+        if (volume::active) volume::save();
+    }
+
+    void goEdit() {
+        volume::restore();
+        PauseLayer::goEdit();
+    }
 };
